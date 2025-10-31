@@ -1132,6 +1132,11 @@ static void SetPropIfEmpty(const char* name, const char* value) {
 }
 
 static void SetVbmetaBootProps() {
+    const std::string update = GetProperty("persist.sys.vbmeta.update", "true");
+    if (update == "false") {
+        return;
+    }
+
     const std::string persisted = GetProperty("persist.sys.vbmeta.digest", "");
     if (!persisted.empty() && GetProperty("ro.boot.vbmeta.digest", "").empty()) {
         InitPropertySet("ro.boot.vbmeta.digest", persisted);
@@ -1453,12 +1458,6 @@ void PropertyInit() {
     }
     if (!property_info_area.LoadDefaultPath()) {
         LOG(FATAL) << "Failed to load serialized property info file";
-    }
-
-    if (SPOOF_SAFETYNET) {
-      if (!IsRecoveryMode()) {
-        SetVbmetaBootProps();
-      }
     }
 
     // If arguments are passed both on the command line and in DT,
